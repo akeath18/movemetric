@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Moving and Me</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, kid-facing in class
+   IDEA a gym floor: court lines, one big question card at center court
+   PICTURE the question card itself, with two kids' statements as the two sides of the court
+   COLOUR maple floor ground, deep court blue ink, bright line green accent, coral for "less like me"
+   TYPE Figtree 800 + Figtree
+   LAYOUT one card centered, max 760px; phone: card full width, answer buttons stacked */
+:root{color-scheme:light dark;--bg:light-dark(#f3e4c6,#1d1a15);--card:light-dark(#fffdf8,#2a2620);--ink:light-dark(#13294b,#f2ece0);--soft:light-dark(#5a6680,#b9b2a3);--line:light-dark(#d9c49c,#4a4236);--blue:light-dark(#1f4fa3,#7fa8f0);--green:light-dark(#0f8a4f,#4fd394);--coral:light-dark(#c2452d,#f08a72);--pick:light-dark(#e4eeff,#26344d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{min-height:100%}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;background-image:repeating-linear-gradient(90deg,transparent 0 46px,color-mix(in srgb,var(--line) 45%,transparent) 46px 47px)}
+.wrap{max-width:780px;margin:0 auto;padding-block:clamp(20px,4vw,48px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+h1{font-weight:800;font-size:clamp(32px,6vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 6px}
+h2{font-weight:800;font-size:clamp(22px,4vw,30px);line-height:1.15;letter-spacing:-.01em;margin:0 0 14px}
+p{margin:0 0 12px}
+.sub{color:var(--soft)}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:clamp(18px,4vw,34px);box-shadow:0 2px 0 var(--line)}
+.court{position:relative;border:3px solid var(--blue);border-radius:14px;padding:18px;margin-bottom:16px}
+.court::after{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:3px solid var(--blue);opacity:.25}
+.sides{display:grid;grid-template-columns:1fr 1fr;gap:18px;position:relative;z-index:1}
+.side{text-align:center;font-size:19px;font-weight:600}
+.side small{display:block;font-weight:400;color:var(--soft);font-size:14px;margin-bottom:4px}
+.ask{font-weight:800;margin:6px 0 10px}
+.opts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.opts.five{grid-template-columns:repeat(5,minmax(0,1fr))}
+button,.btn{font:600 16px/1.2 Figtree,system-ui,sans-serif;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:12px 10px;min-height:56px;cursor:pointer}
+button:hover{border-color:var(--blue)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+button.on{background:var(--pick);border-color:var(--blue)}
+.opt .dot{display:block;font-size:22px;line-height:1;margin-bottom:4px}
+.go{background:var(--green);border-color:var(--green);color:#fff;font-weight:800;font-size:18px;padding-inline:26px}
+.go:disabled{opacity:.45;cursor:default}
+.ghost{background:transparent}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:18px}
+label{display:block;font-weight:600;margin:12px 0 6px}
+input,select{font:16px Figtree,system-ui,sans-serif;width:100%;padding:12px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.two{display:grid;grid-template-columns:2fr 1fr;gap:12px}
+.bar{height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin-bottom:14px}
+.bar i{display:block;height:100%;background:var(--green);transition:width .2s}
+.count{font-size:14px;color:var(--soft);margin-bottom:6px}
+.foot{margin-top:22px;font-size:14px;color:var(--soft);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.foot a{color:var(--blue)}
+.big{font-size:64px;line-height:1}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-weight:800}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.note{font-size:14px;color:var(--soft)}
+.warn{color:var(--coral);font-weight:600}
+textarea{width:100%;min-height:120px;font:13px ui-monospace,monospace;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:10px}
+@media(max-width:600px){.opts,.opts.five{grid-template-columns:1fr}.sides{grid-template-columns:1fr}.court::after{display:none}.side+.side{border-top:2px dashed var(--line);padding-top:12px}.two{grid-template-columns:1fr}table{font-size:13px}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <section id="vStart" class="card">
+    <h1>Moving and Me</h1>
+    <p class="sub">12 quick questions about how you feel about being active. There are no wrong answers. Pick what is true for you.</p>
+    <div class="two">
+      <div><label for="nm">First name and last initial</label><input id="nm" autocomplete="off" placeholder="e.g. Maya R."></div>
+      <div><label for="gr">Grade</label><select id="gr"><option value="">Pick</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select></div>
+    </div>
+    <label for="cl">Class or period (optional)</label><input id="cl" autocomplete="off">
+    <div class="row"><span class="note" id="saveMode">Checking where answers save...</span><button class="go" id="startBtn" disabled>Start</button></div>
+  </section>
+
+  <section id="vQ" class="card" hidden>
+    <div class="count" id="qCount"></div>
+    <div class="bar"><i id="qBar"></i></div>
+    <div id="qBody"></div>
+    <div class="row"><button class="ghost" id="backBtn">Back</button><button class="go" id="nextBtn" disabled>Next</button></div>
+  </section>
+
+  <section id="vDone" class="card" hidden>
+    <div class="big">&#127881;</div>
+    <h2>All done. Thank you!</h2>
+    <p>Please hand the device back to your teacher.</p>
+    <p class="note" id="doneNote"></p>
+    <div class="row"><span></span><button class="go" id="againBtn">Next student</button></div>
+  </section>
+
+  <section id="vPin" class="card" hidden>
+    <h2>Teacher view</h2>
+    <label for="pin">Teacher code</label><input id="pin" inputmode="numeric" autocomplete="off">
+    <p class="note warn" id="pinMsg"></p>
+    <div class="row"><button class="ghost" id="pinBack">Back</button><button class="go" id="pinGo">Open</button></div>
+  </section>
+
+  <section id="vTeach" class="card" hidden>
+    <h2>Teacher view</h2>
+    <p class="note">Scores use the CAPL-2 Motivation and Confidence point scheme (four parts, 7.5 each, 30 total). The questions are written in the CAPL style, not the official CAPL-2 items, so do not compare these to CAPL norms. Track each kid against themselves.</p>
+    <p id="tStatus" class="note"></p>
+    <div class="scroll"><table><thead><tr><th>Student</th><th>Gr</th><th>Class</th><th>Date</th><th class="n">Fun /7.5</th><th class="n">Feel able /7.5</th><th class="n">Skill /7.5</th><th class="n">Want to /7.5</th><th class="n">Total /30</th></tr></thead><tbody id="tBody"></tbody></table></div>
+    <div class="row"><button id="csvBtn">Download CSV</button><button class="ghost" id="closeT">Back to student screen</button></div>
+    <textarea id="csvBox" hidden readonly aria-label="CSV to copy"></textarea>
+    <div class="row"><span class="note" id="clrMsg">Download first, then clear before the device moves to another class.</span><button class="ghost" id="clrBtn">Clear this device</button></div>
+  </section>
+
+  <div class="foot"><span>Roberts Academy PE</span><a href="#" id="teachLink">Teacher view</a></div>
+</div>
+
+<script>
+{
+const Q=[
+ {k:"fun",t:"alt",l:"Some kids have fun when they play active games.",r:"Other kids don't have much fun playing active games.",pos:"l"},
+ {k:"able",t:"alt",l:"Some kids think they are not very good at active games.",r:"Other kids think they do well at active games.",pos:"r"},
+ {k:"comp",t:"lik",s:"I can learn new movement skills."},
+ {k:"mot",t:"lik",s:"I am active because it is fun."},
+ {k:"fun",t:"alt",l:"Some kids would rather sit and watch at recess.",r:"Other kids would rather be up and playing at recess.",pos:"r"},
+ {k:"able",t:"alt",l:"Some kids feel sure of themselves when they try a new sport.",r:"Other kids feel unsure when they try a new sport.",pos:"l"},
+ {k:"comp",t:"lik",s:"I am good at the games we play in PE."},
+ {k:"mot",t:"lik",s:"I like the feeling I get when I move."},
+ {k:"fun",t:"alt",l:"Some kids look forward to PE class.",r:"Other kids wish they could skip PE class.",pos:"l"},
+ {k:"able",t:"alt",l:"Some kids worry they will mess up in active games.",r:"Other kids feel okay trying, even if they might mess up.",pos:"r"},
+ {k:"comp",t:"lik",s:"When I practice a skill, I get better at it."},
+ {k:"mot",t:"lik",s:"I would choose to be active even if no one made me."}
+];
+const ALT=[0.6,1.2,1.8,2.5], LIK=[0.5,1,1.5,2,2.5];
+const LIKL=["Not at all true","A little true","Sort of true","Mostly true","Totally true"];
+const $=id=>document.getElementById(id);
+const views=["vStart","vQ","vDone","vPin","vTeach"];
+const show=v=>views.forEach(x=>$(x).hidden=x!==v);
+const KEY="mm_responses", PIN="2026";
+let ans=[], i=0, rows=[], clearArmed=false;
+
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function canStart(){$("startBtn").disabled=!($("nm").value.trim()&&$("gr").value)}
+["nm","gr"].forEach(id=>$(id).addEventListener("input",canStart));
+
+function pts(q,a){
+  if(q.t==="lik") return LIK[a];
+  // a: 0 = left really, 1 = left sort of, 2 = right sort of, 3 = right really
+  const posIdx = q.pos==="l" ? [3,2,1,0][a] : a;
+  return ALT[posIdx];
+}
+function score(a){
+  const s={fun:0,able:0,comp:0,mot:0};
+  Q.forEach((q,n)=>s[q.k]+=pts(q,a[n]));
+  for(const k in s) s[k]=Math.round(s[k]*10)/10;
+  s.total=Math.round((s.fun+s.able+s.comp+s.mot)*10)/10;
+  return s;
+}
+
+function renderQ(){
+  const q=Q[i];
+  $("qCount").textContent=`Question ${i+1} of ${Q.length}`;
+  $("qBar").style.width=`${(i/Q.length)*100}%`;
+  let h="";
+  if(q.t==="alt"){
+    h=`<div class="court"><div class="sides"><div class="side"><small>Kid A</small>${esc(q.l)}</div><div class="side"><small>Kid B</small>${esc(q.r)}</div></div></div>
+    <p class="ask">Which kid is more like you? How true is it?</p>
+    <div class="opts">${["Kid A is really like me","Kid A is sort of like me","Kid B is sort of like me","Kid B is really like me"].map((t,n)=>`<button class="opt${ans[i]===n?" on":""}" data-a="${n}"><span class="dot">${n<2?"A":"B"}</span>${t}</button>`).join("")}</div>`;
+  } else {
+    h=`<h2>${esc(q.s)}</h2><p class="ask">How true is this for you?</p>
+    <div class="opts five">${LIKL.map((t,n)=>`<button class="opt${ans[i]===n?" on":""}" data-a="${n}"><span class="dot">${n+1}</span>${t}</button>`).join("")}</div>`;
+  }
+  $("qBody").innerHTML=h;
+  $("backBtn").style.visibility=i?"visible":"hidden";
+  $("nextBtn").disabled=ans[i]==null;
+  $("nextBtn").textContent=i===Q.length-1?"Finish":"Next";
+  $("qBody").querySelectorAll("button[data-a]").forEach(b=>b.onclick=()=>{ans[i]=+b.dataset.a;renderQ();$("nextBtn").focus()});
+}
+
+$("startBtn").onclick=()=>{ans=new Array(Q.length).fill(null);i=0;show("vQ");renderQ()};
+$("backBtn").onclick=()=>{if(i>0){i--;renderQ()}};
+$("nextBtn").onclick=async()=>{
+  if(ans[i]==null) return;
+  if(i<Q.length-1){i++;renderQ();return}
+  $("nextBtn").disabled=true;
+  const s=score(ans);
+  const rec={name:$("nm").value.trim().slice(0,60),grade:$("gr").value,cls:$("cl").value.trim().slice(0,40),date:new Date().toISOString().slice(0,10),ts:Date.now(),answers:ans.slice(),fun:s.fun,able:s.able,comp:s.comp,mot:s.mot,total:s.total};
+  let ok=false;
+  try{const l=localRows();l.push(rec);localStorage.setItem(KEY,JSON.stringify(l));ok=true}catch(e){}
+  $("doneNote").textContent=ok?"":"Your teacher may need to note your answers. They could not be saved on this device.";
+  show("vDone");
+};
+$("againBtn").onclick=()=>{$("nm").value="";$("gr").value=$("gr").value;$("cl").value=$("cl").value;canStart();show("vStart");$("nm").focus()};
+
+function localRows(){try{return JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){return[]}}
+function renderT(){
+  const r=rows.slice().sort((a,b)=>(a.grade+a.name).localeCompare(b.grade+b.name));
+  $("tBody").innerHTML=r.length?r.map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.grade)}</td><td>${esc(x.cls)}</td><td>${esc(x.date)}</td><td class="n">${esc(x.fun)}</td><td class="n">${esc(x.able)}</td><td class="n">${esc(x.comp)}</td><td class="n">${esc(x.mot)}</td><td class="n"><b>${esc(x.total)}</b></td></tr>`).join(""):`<tr><td colspan="9" class="note">No responses yet. Hand the device to a student and tap Back to student screen.</td></tr>`;
+}
+function openTeacher(){
+  rows=localRows();
+  $("tStatus").textContent=`${rows.length} response${rows.length===1?"":"s"} on this device. Answers stay on this device until you download and clear them.`;
+  clearArmed=false;$("clrBtn").textContent="Clear this device";$("csvBox").hidden=true;
+  renderT();show("vTeach");
+}
+$("teachLink").onclick=e=>{e.preventDefault();$("pin").value="";$("pinMsg").textContent="";show("vPin");$("pin").focus()};
+$("pinBack").onclick=()=>show("vStart");
+function tryPin(){if($("pin").value.trim()===PIN){openTeacher()}else{$("pinMsg").textContent="That code doesn't match."}}
+$("pinGo").onclick=tryPin;
+$("pin").addEventListener("keydown",e=>{if(e.key==="Enter")tryPin()});
+$("closeT").onclick=()=>show("vStart");
+
+function csv(){
+  const head=["name","grade","class","date","fun_7.5","feel_able_7.5","skill_7.5","want_to_7.5","total_30",...Q.map((_,n)=>"q"+(n+1))];
+  const q=v=>`"${String(v??"").replace(/"/g,'""')}"`;
+  return [head.join(","),...rows.map(x=>[x.name,x.grade,x.cls,x.date,x.fun,x.able,x.comp,x.mot,x.total,...(x.answers||[]).map(a=>a+1)].map(q).join(","))].join("\n");
+}
+$("csvBtn").onclick=()=>{
+  const text=csv();
+  try{
+    const url=URL.createObjectURL(new Blob([text],{type:"text/csv"}));
+    const a=document.createElement("a");a.href=url;a.download=`moving-and-me-${new Date().toISOString().slice(0,10)}.csv`;
+    document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
+  }catch(e){$("csvBox").hidden=false;$("csvBox").value=text;$("csvBox").select()}
+};
+$("clrBtn").onclick=()=>{
+  if(!clearArmed){clearArmed=true;$("clrBtn").textContent=`Yes, delete ${rows.length} response${rows.length===1?"":"s"}`;$("clrMsg").textContent="This can't be undone. Tap again to delete.";return}
+  try{localStorage.removeItem(KEY)}catch(e){}
+  $("clrMsg").textContent="Cleared.";openTeacher();
+};
+$("saveMode").textContent="Answers save on this device.";
+}
+</script>
+
+</body>
+</html>
