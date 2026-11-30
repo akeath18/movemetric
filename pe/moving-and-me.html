@@ -135,7 +135,7 @@ const views=["vStart","vQ","vDone","vPin","vTeach"];
 const show=v=>views.forEach(x=>$(x).hidden=x!==v);
 const KEY="mm_responses", PIN="2026";
 // Google Sheet web app address (Apps Script /exec URL). Leave empty to keep answers on the device only.
-const SHEET_URL="";
+const SHEET_URL="https://script.google.com/macros/s/AKfycby5ykg8Rze2u5lrM0M58lRpy169A0RpchLf6lE1MOjX5jnqiAxo6HPhrUA-RKxCNwp_/exec";
 let ans=[], i=0, rows=[], clearArmed=false;
 
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
