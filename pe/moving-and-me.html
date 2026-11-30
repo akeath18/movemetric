@@ -103,8 +103,8 @@ textarea{width:100%;min-height:120px;font:13px ui-monospace,monospace;border:2px
     <h2>Teacher view</h2>
     <p class="note">Scores use the CAPL-2 Motivation and Confidence point scheme (four parts, 7.5 each, 30 total). The questions are written in the CAPL style, not the official CAPL-2 items, so do not compare these to CAPL norms. Track each kid against themselves.</p>
     <p id="tStatus" class="note"></p>
-    <div class="scroll"><table><thead><tr><th>Student</th><th>Gr</th><th>Class</th><th>Date</th><th class="n">Fun /7.5</th><th class="n">Feel able /7.5</th><th class="n">Skill /7.5</th><th class="n">Want to /7.5</th><th class="n">Total /30</th></tr></thead><tbody id="tBody"></tbody></table></div>
-    <div class="row"><button id="csvBtn">Download CSV</button><button class="ghost" id="closeT">Back to student screen</button></div>
+    <div class="scroll"><table><thead><tr><th>Student</th><th>Gr</th><th>Class</th><th>Date</th><th class="n">Fun /7.5</th><th class="n">Feel able /7.5</th><th class="n">Skill /7.5</th><th class="n">Want to /7.5</th><th class="n">Total /30</th><th>Sheet</th></tr></thead><tbody id="tBody"></tbody></table></div>
+    <div class="row"><button id="csvBtn">Download CSV</button><button id="resendBtn" hidden>Send unsent to sheet</button><button class="ghost" id="closeT">Back to student screen</button></div>
     <textarea id="csvBox" hidden readonly aria-label="CSV to copy"></textarea>
     <div class="row"><span class="note" id="clrMsg">Download first, then clear before the device moves to another class.</span><button class="ghost" id="clrBtn">Clear this device</button></div>
   </section>
@@ -134,6 +134,8 @@ const $=id=>document.getElementById(id);
 const views=["vStart","vQ","vDone","vPin","vTeach"];
 const show=v=>views.forEach(x=>$(x).hidden=x!==v);
 const KEY="mm_responses", PIN="2026";
+// Google Sheet web app address (Apps Script /exec URL). Leave empty to keep answers on the device only.
+const SHEET_URL="";
 let ans=[], i=0, rows=[], clearArmed=false;
 
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
@@ -182,9 +184,10 @@ $("nextBtn").onclick=async()=>{
   $("nextBtn").disabled=true;
   const s=score(ans);
   const rec={name:$("nm").value.trim().slice(0,60),grade:$("gr").value,cls:$("cl").value.trim().slice(0,40),date:new Date().toISOString().slice(0,10),ts:Date.now(),answers:ans.slice(),fun:s.fun,able:s.able,comp:s.comp,mot:s.mot,total:s.total};
+  rec.sent=await send(rec);
   let ok=false;
   try{const l=localRows();l.push(rec);localStorage.setItem(KEY,JSON.stringify(l));ok=true}catch(e){}
-  $("doneNote").textContent=ok?"":"Your teacher may need to note your answers. They could not be saved on this device.";
+  $("doneNote").textContent=(ok||rec.sent)?"":"Your teacher may need to note your answers. They could not be saved.";
   show("vDone");
 };
 $("againBtn").onclick=()=>{$("nm").value="";$("gr").value=$("gr").value;$("cl").value=$("cl").value;canStart();show("vStart");$("nm").focus()};
@@ -192,11 +195,13 @@ $("againBtn").onclick=()=>{$("nm").value="";$("gr").value=$("gr").value;$("cl").
 function localRows(){try{return JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){return[]}}
 function renderT(){
   const r=rows.slice().sort((a,b)=>(a.grade+a.name).localeCompare(b.grade+b.name));
-  $("tBody").innerHTML=r.length?r.map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.grade)}</td><td>${esc(x.cls)}</td><td>${esc(x.date)}</td><td class="n">${esc(x.fun)}</td><td class="n">${esc(x.able)}</td><td class="n">${esc(x.comp)}</td><td class="n">${esc(x.mot)}</td><td class="n"><b>${esc(x.total)}</b></td></tr>`).join(""):`<tr><td colspan="9" class="note">No responses yet. Hand the device to a student and tap Back to student screen.</td></tr>`;
+  $("tBody").innerHTML=r.length?r.map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.grade)}</td><td>${esc(x.cls)}</td><td>${esc(x.date)}</td><td class="n">${esc(x.fun)}</td><td class="n">${esc(x.able)}</td><td class="n">${esc(x.comp)}</td><td class="n">${esc(x.mot)}</td><td class="n"><b>${esc(x.total)}</b></td><td>${x.sent?"Sent":"Not sent"}</td></tr>`).join(""):`<tr><td colspan="10" class="note">No responses yet. Hand the device to a student and tap Back to student screen.</td></tr>`;
 }
 function openTeacher(){
   rows=localRows();
-  $("tStatus").textContent=`${rows.length} response${rows.length===1?"":"s"} on this device. Answers stay on this device until you download and clear them.`;
+  const un=rows.filter(x=>!x.sent).length;
+  $("tStatus").textContent=SHEET_URL?`${rows.length} response${rows.length===1?"":"s"} on this device, ${un} not sent to the Google Sheet yet.`:`${rows.length} response${rows.length===1?"":"s"} on this device. Answers stay on this device until you download and clear them.`;
+  $("resendBtn").hidden=!(SHEET_URL&&un);
   clearArmed=false;$("clrBtn").textContent="Clear this device";$("csvBox").hidden=true;
   renderT();show("vTeach");
 }
@@ -225,7 +230,18 @@ $("clrBtn").onclick=()=>{
   try{localStorage.removeItem(KEY)}catch(e){}
   $("clrMsg").textContent="Cleared.";openTeacher();
 };
-$("saveMode").textContent="Answers save on this device.";
+$("saveMode").textContent=SHEET_URL?"Answers go to your teacher's sheet.":"Answers save on this device.";
+async function send(rec){
+  if(!SHEET_URL) return false;
+  try{await fetch(SHEET_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(rec),signal:AbortSignal.timeout(15000)});return true}catch(e){return false}
+}
+$("resendBtn").onclick=async()=>{
+  $("resendBtn").disabled=true;
+  const l=localRows();
+  for(const x of l){if(!x.sent)x.sent=await send(x)}
+  try{localStorage.setItem(KEY,JSON.stringify(l))}catch(e){}
+  $("resendBtn").disabled=false;openTeacher();
+};
 }
 </script>
 
